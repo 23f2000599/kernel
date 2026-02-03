@@ -268,16 +268,20 @@ function updateCalendar() {
         });
         
         // Add timetable entries for this day
-        const dayEntries = {{ timetable_entries|tojson|safe }}.filter(entry => {
+        const timetableEntries = {{ timetable_entries|tojson|safe }} || [];
+        console.log('Timetable entries:', timetableEntries); // Debug log
+        const dayEntries = timetableEntries.filter(entry => {
             const entryDate = new Date(entry[2]); // start_time column
+            console.log('Entry date:', entryDate, 'Cell date:', cellDate); // Debug log
             return entryDate.toDateString() === cellDate.toDateString();
         });
         
+        console.log('Day entries for', cellDate.toDateString(), ':', dayEntries); // Debug log
         dayEntries.forEach(entry => {
             const entryEl = document.createElement('div');
             entryEl.className = `deadline-item priority-${entry[7]} timetable-entry`; // priority column
             entryEl.textContent = entry[1]; // title column
-            entryEl.title = `${entry[1]} - ${entry[4]}`; // title, subject
+            entryEl.title = `${entry[1]} - ${entry[4]} (Study Session)`; // title, subject
             dayCell.appendChild(entryEl);
         });
         
@@ -615,7 +619,10 @@ function applyTimetable() {
     .then(data => {
         if (data.success) {
             alert('📅 Timetable added to your calendar successfully!');
-            location.reload();
+            // Close modal first
+            bootstrap.Modal.getInstance(document.getElementById('timetableModal')).hide();
+            // Then reload to show new entries
+            setTimeout(() => location.reload(), 500);
         } else {
             alert('Error applying timetable: ' + data.message);
         }
